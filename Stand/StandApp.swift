@@ -52,8 +52,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   func applicationDidFinishLaunching(_: Notification) {
+    applyActivationPolicy()
     setupMainWindow()
     setupSettingsWindow()
+  }
+
+  func applyActivationPolicy() {
+    let hideDockIcon = UserDefaults.standard.object(forKey: "hideDockIcon") as? Bool ?? true
+    NSApp.setActivationPolicy(hideDockIcon ? .accessory : .regular)
   }
 
   private func setupMainWindow() {

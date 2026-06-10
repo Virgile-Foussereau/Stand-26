@@ -35,6 +35,7 @@ class HUDController: NSObject {
   override private init() { super.init() }
 
   func show(hud: HUD, delayBeforeHide: Int? = nil) {
+    let persistentHUD = UserDefaults.standard.bool(forKey: "persistentHUD")
     if window == nil {
       let hudView = HUDView(hud: hud)
       let hostingController = NSHostingController(rootView: hudView)
@@ -58,7 +59,7 @@ class HUDController: NSObject {
 
     window?.makeKeyAndOrderFront(nil)
 
-    if let delay = delayBeforeHide {
+    if let delay = delayBeforeHide, !persistentHUD {
       DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(delay)) {
         self.hide()
       }
@@ -107,6 +108,9 @@ struct HUDView: View {
       withAnimation(.easeIn(duration: 0.1)) {
         isVisible = true // Fade in
       }
+    }
+    .onTapGesture {
+      HUDController.shared.hide()
     }
   }
 }

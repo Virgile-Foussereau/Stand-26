@@ -82,6 +82,7 @@ struct SettingsView: View {
 struct GeneralSettingsView: View {
   @AppStorage("startTimerAtLaunch") private var startTimerAtLaunch = false
   @AppStorage("showWidgetAtLaunch") private var showWidgetAtLaunch = false
+  @AppStorage("hideDockIcon") private var hideDockIcon = true
   @State var launchAtLogin = LaunchAtLogin.isEnabled
 
   var body: some View {
@@ -90,6 +91,14 @@ struct GeneralSettingsView: View {
         Toggle("launchAtLoginLabel", isOn: $launchAtLogin)
           .onChange(of: launchAtLogin) { newValue in
             LaunchAtLogin.isEnabled = newValue
+          }
+
+        Toggle("Hide Dock icon (menu bar only)", isOn: $hideDockIcon)
+          .onChange(of: hideDockIcon) { newValue in
+            NSApp.setActivationPolicy(newValue ? .accessory : .regular)
+            if !newValue {
+              NSApp.activate(ignoringOtherApps: true)
+            }
           }
       }
 
@@ -108,6 +117,7 @@ struct NotificationsSettingsView: View {
   @ObservedObject var timerManager = TimerManager.shared
   @AppStorage("notificationType") private var notificationType: NotificationType = .banner
   @AppStorage("showOccasionalReminders") private var showOccasionalReminders = true
+  @AppStorage("persistentHUD") private var persistentHUD = true
   let availableSounds = ["Funk", "Ping", "Tink", "Glass", "Basso"]
 
   var body: some View {
@@ -159,6 +169,8 @@ struct NotificationsSettingsView: View {
         }
 
         Toggle("showOccasionalRemindersLabel", isOn: $showOccasionalReminders)
+
+        Toggle("Keep HUD notifications on screen until clicked", isOn: $persistentHUD)
       }
     }
     .formStyle(.grouped)
