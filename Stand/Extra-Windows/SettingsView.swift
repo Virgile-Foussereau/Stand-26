@@ -39,6 +39,7 @@ class SettingsWindowController: NSObject {
     }
 
     window?.makeKeyAndOrderFront(nil)
+    NSApp.activate(ignoringOtherApps: true)
   }
 }
 

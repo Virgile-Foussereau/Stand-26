@@ -41,6 +41,7 @@ struct StandApp: App {
 // MARK: - AppDelegate
 
 class AppDelegate: NSObject, NSApplicationDelegate {
+  static private(set) var shared: AppDelegate?
   var window: NSWindow?
   var settingsWindow: NSWindow?
   var fullScreenManager = FullScreenManager()
@@ -49,12 +50,21 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
   override init() {
     super.init()
+    AppDelegate.shared = self
   }
 
   func applicationDidFinishLaunching(_: Notification) {
     applyActivationPolicy()
     setupMainWindow()
     setupSettingsWindow()
+  }
+
+  func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows: Bool) -> Bool {
+    if !hasVisibleWindows {
+      window?.makeKeyAndOrderFront(nil)
+      NSApp.activate(ignoringOtherApps: true)
+    }
+    return false
   }
 
   func applyActivationPolicy() {
@@ -78,6 +88,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     mainWindow.backgroundColor = .clear
     mainWindow.center()
     mainWindow.setFrameAutosaveName("Main Window")
+    mainWindow.isReleasedWhenClosed = false
 
     mainWindow.contentViewController = NSHostingController(rootView: mainContent)
     mainWindow.makeKeyAndOrderFront(nil)
@@ -129,6 +140,23 @@ struct MenuBarPopoverContent: View {
         .font(.system(.title2, design: .monospaced))
       Spacer()
 
+      HStack(spacing: 16) { // App actions
+        Button(action: {
+          AppDelegate.shared?.window?.makeKeyAndOrderFront(nil)
+          NSApp.activate(ignoringOtherApps: true)
+        }) {
+          Image(systemName: "macwindow")
+        }
+
+        Button(action: {
+          SettingsWindowController.shared.showSettingsView()
+        }) {
+          Image(systemName: "gear")
+        }
+      }
+      .foregroundStyle(.secondary)
+      .buttonStyle(.borderless)
+
       HStack(spacing: 16) { // Minimal Controls
         Button(action: {
           self.timerManager.resetTimer()
@@ -165,7 +193,7 @@ struct MenuBarPopoverContent: View {
       .modifier(StandardButtonStyle())
       .modifier(DiagonalOverlayModifier())
     }
-    .frame(width: 150, height: 150)
+    .frame(width: 150, height: 180)
     .padding()
     .background(timerManager.currentInterval.color.opacity(0.2))
   }

@@ -35,7 +35,7 @@ class HUDController: NSObject {
   override private init() { super.init() }
 
   func show(hud: HUD, delayBeforeHide: Int? = nil) {
-    let persistentHUD = UserDefaults.standard.bool(forKey: "persistentHUD")
+    let persistentHUD = UserDefaults.standard.object(forKey: "persistentHUD") as? Bool ?? true
     if window == nil {
       let hudView = HUDView(hud: hud)
       let hostingController = NSHostingController(rootView: hudView)
